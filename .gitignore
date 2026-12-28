@@ -1,0 +1,12 @@
+# Local IDE settings (optional to exclude from deployment)
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs & temporary files
+*.log
+*.tmp
