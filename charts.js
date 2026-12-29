@@ -202,6 +202,25 @@ window.IoTShieldCharts = (function () {
           }
         });
 
+        // Draw lateral spread links between compromised neighbors (when Auto-Defense is OFF)
+        if (state.spreadLinks && state.spreadLinks.length) {
+          state.spreadLinks.forEach((lnk) => {
+            const a = pos[lnk.from];
+            const b = pos[lnk.to];
+            if (!a || !b) return;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = '#BE123C';
+            ctx.lineWidth = 2.2;
+            ctx.setLineDash([6, 4]);
+            ctx.lineDashOffset = -(ts * 0.03);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.lineDashOffset = 0;
+          });
+        }
+
         // Animated flow packets
         if (!state.paused) {
           if (packets.length < 26 && Math.random() < (state.activeThreatCount > 0 ? 0.5 : 0.22)) {

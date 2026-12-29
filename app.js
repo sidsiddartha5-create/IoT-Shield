@@ -14,6 +14,8 @@
     paused: false,
     devices: DATA.devices.map((d) => ({ ...d })),
     reroutedNodes: {},
+    spreadLinks: [], // { from, to, attackKey }
+    spreadTimers: {},
     activeThreatCount: 0,
     mitigatedCount: 0,
     currentAnomaly: 0.08,
@@ -198,6 +200,7 @@
     const meta = ACTION_META[actionKey] || ACTION_META.isolation;
     state.selectedTwinAction = actionKey;
     delete state.reroutedNodes[target.id];
+    if (actionKey !== 'noaction') clearNodeSpread(target.id);
 
     if (actionKey === 'isolation') {
       target.status = 'isolated';
@@ -296,6 +299,88 @@
     }, 5400);
   }
 
+  function clearNodeSpread(nodeId) {
+    if (state.spreadTimers[nodeId]) {
+      clearTimeout(state.spreadTimers[nodeId]);
+      delete state.spreadTimers[nodeId];
+    }
+    state.spreadLinks = state.spreadLinks.filter((l) => l.from !== nodeId && l.to !== nodeId);
+  }
+
+  function clearAllSpread() {
+    Object.values(state.spreadTimers).forEach((t) => clearTimeout(t));
+    state.spreadTimers = {};
+    state.spreadLinks = [];
+  }
+
+  function scheduleLateralSpread(sourceNode, attack, hopDepth = 0) {
+    if (hopDepth >= 2) return; // Cap chain to 3 nodes per wave
+    const spreadable = ['mirai', 'spoofing', 'ddos', 'recon'];
+    if (!spreadable.includes(attack.id)) return;
+    if (state.spreadTimers[sourceNode.id]) clearTimeout(state.spreadTimers[sourceNode.id]);
+
+    state.spreadTimers[sourceNode.id] = setTimeout(() => {
+      delete state.spreadTimers[sourceNode.id];
+      if (state.autoDefense || state.paused || sourceNode.status !== 'attacked') return;
+
+      // Prefer healthy neighbor in the same VLAN; fallback to any healthy peripheral
+      const sameVlan = state.devices.filter(
+        (d) => d.status === 'healthy' && d.type !== 'gateway' && d.type !== 'twin' && d.subnet === sourceNode.subnet
+      );
+      const anyHealthy = state.devices.filter(
+        (d) => d.status === 'healthy' && d.type !== 'gateway' && d.type !== 'twin'
+      );
+      const pool = sameVlan.length ? sameVlan : anyHealthy;
+      if (!pool.length) return;
+
+      const neighbor = pool[Math.floor(Math.random() * pool.length)];
+      neighbor.status = 'attacked';
+      neighbor.trust = Math.max(18, neighbor.trust - Math.floor(38 + Math.random() * 20));
+      neighbor.rxRate += Math.round(attack.ppsSpike * 0.72);
+
+      state.spreadLinks.push({ from: sourceNode.id, to: neighbor.id, attackKey: attack.id });
+      state.currentAnomaly = Math.min(0.98, Math.max(state.currentAnomaly, attack.anomalyPeak));
+      state.currentPropRisk = Math.min(0.96, Number((state.currentPropRisk + 0.08).toFixed(2)));
+
+      if (!state.activeChain.includes('Lateral Spread')) {
+        state.activeChain = [...state.activeChain, 'Lateral Spread'];
+      }
+
+      if (heroRenderer) heroRenderer.addRipple(neighbor.id, '#BE123C');
+      if (consoleRenderer) consoleRenderer.addRipple(neighbor.id, '#BE123C');
+
+      state.lastFusion = {
+        subtitle: `Lateral Spread: ${sourceNode.name} → ${neighbor.name}`,
+        uncertainty: attack.uncertainty,
+        badge: 'SPREADING',
+        badgeType: 'danger',
+        actionText: 'Auto-Defense OFF — attack propagated to neighboring device! Re-enable Auto-Defense or isolate manually.',
+        isDanger: true,
+        bars: [
+          { name: 'Behavioral Anomaly Score (SSL MLP)', value: Math.min(0.99, attack.behavioralScore + 0.03) },
+          { name: 'Temporal Transformer Score', value: Math.min(0.99, attack.temporalScore + 0.02) },
+          { name: 'Heterogeneous GNN Risk', value: Math.min(0.99, attack.gnnScore + 0.05) },
+          { name: 'Propagation Risk (R_v)', value: state.currentPropRisk }
+        ]
+      };
+
+      addLog({
+        severity: 'critical',
+        node: `${neighbor.name} (${neighbor.ip})`,
+        vector: `Lateral Spread (${attack.shortName})`,
+        uncertainty: attack.uncertainty.toFixed(2),
+        action: `Propagated from ${sourceNode.name} (undefended)`,
+        latency: 'Uncontained'
+      });
+
+      showToast('Lateral Spread Occurred', `${attack.shortName} spread from ${sourceNode.name} → ${neighbor.name}`, 'danger');
+      updateAllConsoleUI();
+
+      // Allow one more hop if still undefended
+      scheduleLateralSpread(neighbor, attack, hopDepth + 1);
+    }, 4200);
+  }
+
   function injectAttack(attackKey) {
     const attack = DATA.attacks[attackKey];
     if (!attack) return;
@@ -349,7 +434,12 @@
     showToast(`Detected: ${attack.shortName}`, `${target.name} · Uncertainty ${attack.uncertainty.toFixed(2)} · R_v ${attack.propagationRisk.toFixed(2)}`, 'danger');
     updateAllConsoleUI();
 
-    if (!state.autoDefense) return;
+    if (!state.autoDefense) {
+      state.lastFusion.actionText = 'Auto-Defense OFF — undefended threat may spread to neighbors in ~4s!';
+      updateAllConsoleUI();
+      scheduleLateralSpread(target, attack, 0);
+      return;
+    }
 
     // Check Safety Shield Human Approval Gate for critical Healthcare/OT nodes
     const needsApproval = state.safetyShield && target.criticality === 'critical' && attack.requiresApprovalIfCritical;
@@ -603,6 +693,7 @@
     if (d.status === 'healthy') {
       d.status = 'isolated';
       d.rxRate = 8;
+      clearNodeSpread(d.id);
       addLog({ severity: 'medium', node: `${d.name} (${d.ip})`, vector: 'Manual Isolation (Action A)', uncertainty: '—', action: 'Operator disconnected endpoint', latency: 'Manual' });
       showToast('Device Isolated', `${d.name} disconnected from mesh.`, 'info');
     } else {
@@ -611,6 +702,7 @@
       d.trust = Math.max(92, d.trust);
       d.rxRate = orig ? orig.rxRate : 60;
       delete state.reroutedNodes[d.id];
+      clearNodeSpread(d.id);
       if (state.pendingApproval && state.pendingApproval.node.id === d.id) state.pendingApproval = null;
       addLog({ severity: 'info', node: `${d.name} (${d.ip})`, vector: 'Manual Restore', uncertainty: '—', action: 'Endpoint verified & re-admitted', latency: 'Manual' });
       showToast('Node Restored', `${d.name} returned to healthy state.`, 'success');
@@ -883,6 +975,18 @@
         state.autoDefense = autoToggle.checked;
         autoState.textContent = state.autoDefense ? 'ON' : 'OFF';
         autoState.style.color = state.autoDefense ? '#1D8F7D' : '#B45309';
+        if (state.autoDefense) {
+          clearAllSpread();
+          // Automatically contain any currently attacked nodes left over from manual mode
+          const activeNodes = state.devices.filter((d) => d.status === 'attacked');
+          activeNodes.forEach((n, idx) => {
+            setTimeout(() => {
+              if (n.status !== 'attacked') return;
+              const fallbackAttack = DATA.attacks.mirai;
+              executeDefenseAction(n, fallbackAttack, 'isolation', '(Contained on Resume)');
+            }, idx * 450);
+          });
+        }
         updateGlobalStatus();
       });
     }
@@ -895,6 +999,7 @@
     });
 
     document.getElementById('healAllBtn')?.addEventListener('click', () => {
+      clearAllSpread();
       state.devices = DATA.devices.map((d) => ({ ...d }));
       state.reroutedNodes = {};
       state.pendingApproval = null;
