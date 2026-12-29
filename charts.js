@@ -1,4 +1,4 @@
-// IoTShield High-DPI Canvas Visualizations (Topology, Temporal Stream, Evaluation Charts)
+// IoTShield High-DPI Canvas Visualizations (Light Enterprise Blueprint Theme)
 
 window.IoTShieldCharts = (function () {
   function fitCanvas(canvas) {
@@ -34,13 +34,13 @@ window.IoTShieldCharts = (function () {
   }
 
   function statusColor(status, type) {
-    if (type === 'gateway') return '#22d3ee';
-    if (type === 'twin') return '#06b6d4';
-    if (status === 'attacked') return '#f43f5e';
-    if (status === 'pending') return '#f59e0b';
-    if (status === 'isolated') return '#a855f7';
-    if (status === 'throttled') return '#22d3ee';
-    return '#10b981';
+    if (type === 'gateway') return '#0B1929';
+    if (type === 'twin') return '#162B42';
+    if (status === 'attacked') return '#BE123C';
+    if (status === 'pending') return '#B45309';
+    if (status === 'isolated') return '#6D28D9';
+    if (status === 'throttled') return '#228F80';
+    return '#36B7A5';
   }
 
   function typeGlyph(type) {
@@ -109,14 +109,14 @@ window.IoTShieldCharts = (function () {
         from: Math.random() > 0.35 || isAttack ? src.id : targetId,
         to: Math.random() > 0.35 || isAttack ? targetId : src.id,
         t: 0,
-        speed: isAttack ? 0.021 : 0.0085 + Math.random() * 0.004,
-        color: src.status === 'attacked' ? '#f43f5e' : src.status === 'pending' ? '#f59e0b' : rerouted ? '#22d3ee' : '#10b981',
-        radius: isAttack ? 3.5 : 2.3
+        speed: isAttack ? 0.02 : 0.0085 + Math.random() * 0.004,
+        color: src.status === 'attacked' ? '#BE123C' : src.status === 'pending' ? '#B45309' : rerouted ? '#162B42' : '#36B7A5',
+        radius: isAttack ? 3.5 : 2.5
       });
     }
 
     function addRipple(nodeId, color) {
-      ripples.push({ nodeId, r: 8, maxR: 54, alpha: 0.9, color });
+      ripples.push({ nodeId, r: 8, maxR: 54, alpha: 0.78, color });
     }
 
     function draw(ts) {
@@ -135,20 +135,21 @@ window.IoTShieldCharts = (function () {
         [1, 1.55, 2.0].forEach((mult, idx) => {
           ctx.beginPath();
           ctx.arc(cx, cy, baseR * mult, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(34, 211, 238, ${0.09 - idx * 0.022})`;
+          ctx.strokeStyle = `rgba(11, 25, 41, ${0.1 - idx * 0.025})`;
           ctx.lineWidth = 1;
           ctx.setLineDash([4, 6]);
           ctx.stroke();
         });
         ctx.setLineDash([]);
 
-        const sweepAngle = (ts * 0.00055) % (Math.PI * 2);
+        // Subtle architectural sweep wedge
+        const sweepAngle = (ts * 0.00045) % (Math.PI * 2);
         const sweepGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, baseR * 2.05);
-        sweepGrad.addColorStop(0, 'rgba(6, 182, 212, 0.14)');
-        sweepGrad.addColorStop(1, 'rgba(6, 182, 212, 0)');
+        sweepGrad.addColorStop(0, 'rgba(54, 183, 165, 0.14)');
+        sweepGrad.addColorStop(1, 'rgba(54, 183, 165, 0)');
         ctx.beginPath();
         ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, baseR * 2.05, sweepAngle, sweepAngle + 0.55);
+        ctx.arc(cx, cy, baseR * 2.05, sweepAngle, sweepAngle + 0.5);
         ctx.closePath();
         ctx.fillStyle = sweepGrad;
         ctx.fill();
@@ -168,22 +169,22 @@ window.IoTShieldCharts = (function () {
           ctx.lineTo(p2.x, p2.y);
 
           if (d.status === 'isolated') {
-            ctx.strokeStyle = 'rgba(168, 85, 247, 0.38)';
+            ctx.strokeStyle = 'rgba(109, 40, 217, 0.45)';
             ctx.setLineDash([4, 5]);
-            ctx.lineWidth = 1.4;
+            ctx.lineWidth = 1.5;
           } else if (d.status === 'attacked') {
-            ctx.strokeStyle = 'rgba(244, 63, 94, 0.7)';
+            ctx.strokeStyle = 'rgba(190, 18, 60, 0.72)';
             ctx.lineWidth = 2.1;
           } else if (d.status === 'pending') {
-            ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
+            ctx.strokeStyle = 'rgba(180, 83, 9, 0.68)';
             ctx.setLineDash([5, 4]);
             ctx.lineWidth = 1.9;
           } else if (d.type === 'twin') {
-            ctx.strokeStyle = 'rgba(34, 211, 238, 0.45)';
+            ctx.strokeStyle = 'rgba(22, 43, 66, 0.42)';
             ctx.setLineDash([3, 4]);
-            ctx.lineWidth = 1.3;
+            ctx.lineWidth = 1.4;
           } else {
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+            ctx.strokeStyle = 'rgba(11, 25, 41, 0.16)';
             ctx.lineWidth = 1;
           }
           ctx.stroke();
@@ -193,17 +194,17 @@ window.IoTShieldCharts = (function () {
             ctx.beginPath();
             ctx.moveTo(p1.x, p1.y);
             ctx.lineTo(pos['dt-sim'].x, pos['dt-sim'].y);
-            ctx.strokeStyle = 'rgba(34, 211, 238, 0.75)';
+            ctx.strokeStyle = 'rgba(54, 183, 165, 0.9)';
             ctx.setLineDash([5, 4]);
-            ctx.lineWidth = 1.8;
+            ctx.lineWidth = 1.9;
             ctx.stroke();
             ctx.setLineDash([]);
           }
         });
 
-        // Packets
+        // Animated flow packets
         if (!state.paused) {
-          if (packets.length < 28 && Math.random() < (state.activeThreatCount > 0 ? 0.55 : 0.25)) {
+          if (packets.length < 26 && Math.random() < (state.activeThreatCount > 0 ? 0.5 : 0.22)) {
             spawnPacket(state);
           }
           for (let i = packets.length - 1; i >= 0; i--) {
@@ -221,10 +222,7 @@ window.IoTShieldCharts = (function () {
             ctx.beginPath();
             ctx.arc(px, py, pkt.radius, 0, Math.PI * 2);
             ctx.fillStyle = pkt.color;
-            ctx.shadowColor = pkt.color;
-            ctx.shadowBlur = 9;
             ctx.fill();
-            ctx.shadowBlur = 0;
           }
         }
 
@@ -255,24 +253,24 @@ window.IoTShieldCharts = (function () {
           const isCore = d.type === 'gateway';
           const isTwin = d.type === 'twin';
           const isHovered = d.id === hoveredId;
-          const radius = isCore ? 23 : isTwin ? 15 : isHovered ? 15 : 12.5;
+          const radius = isCore ? 23 : isTwin ? 15.5 : isHovered ? 15 : 13;
 
           if (d.status === 'attacked' || d.status === 'pending' || isCore) {
-            const pulse = 1 + Math.sin(ts * (d.status === 'attacked' ? 0.012 : 0.004)) * 0.24;
+            const pulse = 1 + Math.sin(ts * (d.status === 'attacked' ? 0.01 : 0.003)) * 0.2;
             ctx.beginPath();
-            ctx.arc(p.x, p.y, radius * 1.48 * pulse, 0, Math.PI * 2);
+            ctx.arc(p.x, p.y, radius * 1.44 * pulse, 0, Math.PI * 2);
             ctx.fillStyle = d.status === 'attacked'
-              ? 'rgba(244, 63, 94, 0.16)'
+              ? 'rgba(190, 18, 60, 0.14)'
               : d.status === 'pending'
-                ? 'rgba(245, 158, 11, 0.16)'
-                : 'rgba(6, 182, 212, 0.12)';
+                ? 'rgba(180, 83, 9, 0.16)'
+                : 'rgba(54, 183, 165, 0.16)';
             ctx.fill();
           }
 
           if (d.status === 'isolated') {
             ctx.beginPath();
-            ctx.arc(p.x, p.y, radius + 6, 0, Math.PI * 2);
-            ctx.strokeStyle = 'rgba(168, 85, 247, 0.8)';
+            ctx.arc(p.x, p.y, radius + 5.5, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(109, 40, 217, 0.78)';
             ctx.lineWidth = 1.6;
             ctx.setLineDash([4, 3]);
             ctx.stroke();
@@ -281,24 +279,21 @@ window.IoTShieldCharts = (function () {
 
           ctx.beginPath();
           ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
-          ctx.fillStyle = isCore ? '#0a1f33' : '#0b1426';
+          ctx.fillStyle = isCore ? '#0B1929' : isTwin ? '#162B42' : '#FFFFFF';
           ctx.fill();
-          ctx.lineWidth = isHovered ? 2.8 : isCore ? 2.6 : 1.9;
-          ctx.strokeStyle = color;
-          ctx.shadowColor = color;
-          ctx.shadowBlur = isHovered || d.status === 'attacked' ? 14 : 6;
+          ctx.lineWidth = isHovered ? 2.8 : isCore ? 2.6 : 2.1;
+          ctx.strokeStyle = isCore ? '#36B7A5' : isTwin ? '#36B7A5' : color;
           ctx.stroke();
-          ctx.shadowBlur = 0;
 
-          ctx.fillStyle = '#f1f5f9';
-          ctx.font = `600 ${isCore ? 10 : 7.5}px "JetBrains Mono", monospace`;
+          ctx.fillStyle = (isCore || isTwin) ? '#FFFFFF' : '#172033';
+          ctx.font = `700 ${isCore ? 9.5 : 7.5}px "DM Sans", sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(typeGlyph(d.type), p.x, p.y + 0.5);
 
           if (interactive || isCore || isTwin || d.status !== 'healthy') {
-            ctx.fillStyle = d.status === 'attacked' ? '#fda4af' : d.status === 'pending' ? '#fcd34d' : 'rgba(226, 232, 240, 0.85)';
-            ctx.font = `${isCore ? 600 : 500} ${isCore ? 10.5 : 9.2}px "Inter", sans-serif`;
+            ctx.fillStyle = d.status === 'attacked' ? '#BE123C' : d.status === 'pending' ? '#B45309' : '#172033';
+            ctx.font = `${isCore ? 700 : 600} ${isCore ? 10.5 : 9.2}px "Manrope", sans-serif`;
             ctx.fillText(isCore ? 'IoTShield Core' : d.name, p.x, p.y + radius + 11);
           }
         });
@@ -331,9 +326,9 @@ window.IoTShieldCharts = (function () {
           if (hit) {
             const { d, x, y } = hit;
             tooltipEl.hidden = false;
-            tooltipEl.style.left = Math.min(canvas.clientWidth - 175, Math.max(8, x + 14)) + 'px';
+            tooltipEl.style.left = Math.min(canvas.clientWidth - 178, Math.max(8, x + 14)) + 'px';
             tooltipEl.style.top = Math.min(canvas.clientHeight - 85, Math.max(8, y - 14)) + 'px';
-            tooltipEl.innerHTML = `<strong>${d.name}</strong> (${d.criticality})<br><span style="color:#94a3b8">${d.ip} &middot; ${d.protocol}</span><br>Trust: <span style="color:${d.trust > 70 ? '#34d399' : '#fda4af'}">${d.trust}%</span> &middot; <span style="text-transform:uppercase">${d.status}</span>`;
+            tooltipEl.innerHTML = `<strong>${d.name}</strong> (${d.criticality})<br><span style="color:#cbd5e1">${d.ip} &middot; ${d.protocol}</span><br>Trust: <span style="color:${d.trust > 70 ? '#36B7A5' : '#fda4af'}">${d.trust}%</span> &middot; <span style="text-transform:uppercase">${d.status}</span>`;
           } else {
             tooltipEl.hidden = true;
           }
@@ -359,7 +354,7 @@ window.IoTShieldCharts = (function () {
     };
   }
 
-  // Real-time Temporal Anomaly Score Chart
+  // Real-time Temporal Anomaly Score Chart (Light Surface)
   function drawTelemetryChart(canvas, history) {
     const fit = fitCanvas(canvas);
     if (!fit || !history.length) return;
@@ -376,18 +371,18 @@ window.IoTShieldCharts = (function () {
       ctx.moveTo(pad.left, y);
       ctx.lineTo(w - pad.right, y);
       if (val === 0.65) {
-        ctx.strokeStyle = 'rgba(244, 63, 94, 0.55)';
+        ctx.strokeStyle = 'rgba(190, 18, 60, 0.55)';
         ctx.setLineDash([4, 4]);
       } else {
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+        ctx.strokeStyle = 'rgba(11, 25, 41, 0.08)';
         ctx.setLineDash([]);
       }
       ctx.lineWidth = 1;
       ctx.stroke();
 
       if (val !== 0.25 && val !== 0.75) {
-        ctx.fillStyle = val === 0.65 ? '#fda4af' : '#64748b';
-        ctx.font = '500 9.5px "JetBrains Mono", monospace';
+        ctx.fillStyle = val === 0.65 ? '#BE123C' : '#64748B';
+        ctx.font = '600 9.5px "DM Sans", sans-serif';
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
         ctx.fillText(val.toFixed(2), pad.left - 6, y);
@@ -399,8 +394,8 @@ window.IoTShieldCharts = (function () {
     const latest = history[history.length - 1];
     const isAlert = latest.anomaly >= 0.65;
     const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + ch);
-    grad.addColorStop(0, isAlert ? 'rgba(244, 63, 94, 0.38)' : 'rgba(6, 182, 212, 0.34)');
-    grad.addColorStop(1, 'rgba(6, 182, 212, 0.0)');
+    grad.addColorStop(0, isAlert ? 'rgba(190, 18, 60, 0.2)' : 'rgba(54, 183, 165, 0.24)');
+    grad.addColorStop(1, 'rgba(54, 183, 165, 0.0)');
 
     ctx.beginPath();
     history.forEach((pt, idx) => {
@@ -422,12 +417,12 @@ window.IoTShieldCharts = (function () {
       if (idx === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     });
-    ctx.strokeStyle = isAlert ? '#f43f5e' : '#22d3ee';
-    ctx.lineWidth = 2.1;
+    ctx.strokeStyle = isAlert ? '#BE123C' : '#228F80';
+    ctx.lineWidth = 2.2;
     ctx.stroke();
 
-    ctx.fillStyle = '#64748b';
-    ctx.font = '500 9.5px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#64748B';
+    ctx.font = '500 9.5px "DM Sans", sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText('-60s', pad.left, h - 6);
     ctx.textAlign = 'center';
@@ -447,28 +442,27 @@ window.IoTShieldCharts = (function () {
     const cw = w - pad.left - pad.right;
     const ch = h - pad.top - pad.bottom;
 
-    // Legend
-    ctx.font = '600 10px "Inter", sans-serif';
-    ctx.fillStyle = '#22d3ee';
+    ctx.font = '600 10.5px "DM Sans", sans-serif';
+    ctx.fillStyle = '#0B1929';
     ctx.fillRect(pad.left, 10, 10, 10);
-    ctx.fillStyle = '#cbd5e1';
+    ctx.fillStyle = '#172033';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText('Accuracy (%)', pad.left + 15, 15);
-    ctx.fillStyle = '#10b981';
-    ctx.fillRect(pad.left + 98, 10, 10, 10);
-    ctx.fillStyle = '#cbd5e1';
-    ctx.fillText('Macro-F1 (%)', pad.left + 113, 15);
+    ctx.fillStyle = '#36B7A5';
+    ctx.fillRect(pad.left + 100, 10, 10, 10);
+    ctx.fillStyle = '#172033';
+    ctx.fillText('Macro-F1 (%)', pad.left + 115, 15);
 
     [92, 94, 96, 98, 100].forEach((val) => {
       const y = pad.top + ch * (1 - (val - 92) / 8);
       ctx.beginPath();
       ctx.moveTo(pad.left, y);
       ctx.lineTo(w - pad.right, y);
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+      ctx.strokeStyle = 'rgba(11, 25, 41, 0.08)';
       ctx.stroke();
-      ctx.fillStyle = '#64748b';
-      ctx.font = '500 10px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#64748B';
+      ctx.font = '600 10px "DM Sans", sans-serif';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       ctx.fillText(val + '%', pad.left - 8, y);
@@ -490,22 +484,21 @@ window.IoTShieldCharts = (function () {
         ctx.fillStyle = col;
         ctx.fill();
 
-        ctx.fillStyle = isOurs ? '#f1f5f9' : '#94a3b8';
-        ctx.font = '600 9px "JetBrains Mono", monospace';
+        ctx.fillStyle = isOurs ? '#0B1929' : '#4A5970';
+        ctx.font = `${isOurs ? 700 : 600} 9px "DM Sans", sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
         ctx.fillText(val.toFixed(2), x + bw / 2, y - 3);
       };
 
-      drawPairBar(m.acc, -bw - 2, isOurs ? '#22d3ee' : 'rgba(6, 182, 212, 0.45)');
-      drawPairBar(m.macroF1, 2, isOurs ? '#10b981' : 'rgba(16, 185, 129, 0.42)');
+      drawPairBar(m.acc, -bw - 2, isOurs ? '#0B1929' : '#8FA3B8');
+      drawPairBar(m.macroF1, 2, isOurs ? '#36B7A5' : '#9AD9D0');
 
-      ctx.fillStyle = isOurs ? '#34d399' : '#94a3b8';
-      ctx.font = `${isOurs ? 700 : 500} 10px "Inter", sans-serif`;
+      ctx.fillStyle = isOurs ? '#0B1929' : '#4A5970';
+      ctx.font = `${isOurs ? 700 : 600} 10.5px "Manrope", sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      const shortName = m.name.replace('Proposed ', '');
-      ctx.fillText(shortName, xc, pad.top + ch + 12);
+      ctx.fillText(m.name.replace('Proposed ', ''), xc, pad.top + ch + 12);
     });
   }
 
@@ -516,7 +509,7 @@ window.IoTShieldCharts = (function () {
     const { ctx, w, h } = fit;
     ctx.clearRect(0, 0, w, h);
 
-    const pad = { top: 20, right: 56, bottom: 18, left: 118 };
+    const pad = { top: 20, right: 58, bottom: 18, left: 118 };
     const cw = w - pad.left - pad.right;
     const ch = h - pad.top - pad.bottom;
     const maxVal = 3.2;
@@ -529,25 +522,23 @@ window.IoTShieldCharts = (function () {
       const isOurs = i === models.length - 1;
 
       ctx.beginPath();
-      safeRoundRect(ctx, pad.left, yc - bh / 2, cw, bh, 6);
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.08)';
+      safeRoundRect(ctx, pad.left, yc - bh / 2, cw, bh, 5);
+      ctx.fillStyle = '#EDF2F7';
       ctx.fill();
 
       ctx.beginPath();
-      safeRoundRect(ctx, pad.left, yc - bh / 2, bw, bh, 6);
-      ctx.fillStyle = isOurs ? '#10b981' : '#f43f5e';
-      ctx.globalAlpha = isOurs ? 1 : 0.72;
+      safeRoundRect(ctx, pad.left, yc - bh / 2, bw, bh, 5);
+      ctx.fillStyle = isOurs ? '#36B7A5' : '#162B42';
       ctx.fill();
-      ctx.globalAlpha = 1;
 
-      ctx.fillStyle = isOurs ? '#f1f5f9' : '#94a3b8';
-      ctx.font = `${isOurs ? 700 : 500} 10.5px "Inter", sans-serif`;
+      ctx.fillStyle = isOurs ? '#0B1929' : '#4A5970';
+      ctx.font = `${isOurs ? 700 : 600} 10.5px "Manrope", sans-serif`;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       ctx.fillText(m.name.replace('Proposed ', ''), pad.left - 10, yc);
 
-      ctx.fillStyle = isOurs ? '#34d399' : '#fda4af';
-      ctx.font = '600 10.5px "JetBrains Mono", monospace';
+      ctx.fillStyle = isOurs ? '#228F80' : '#172033';
+      ctx.font = '700 10.5px "DM Sans", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText(m.fpr.toFixed(2) + '%', pad.left + bw + 8, yc);
     });

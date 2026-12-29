@@ -258,8 +258,8 @@
       ]
     };
 
-    if (heroRenderer) heroRenderer.addRipple(target.id, actionKey === 'isolation' ? '#a855f7' : '#22d3ee');
-    if (consoleRenderer) consoleRenderer.addRipple(target.id, actionKey === 'isolation' ? '#a855f7' : '#10b981');
+    if (heroRenderer) heroRenderer.addRipple(target.id, actionKey === 'isolation' ? '#6D28D9' : '#36B7A5');
+    if (consoleRenderer) consoleRenderer.addRipple(target.id, actionKey === 'isolation' ? '#6D28D9' : '#36B7A5');
 
     addLog({
       severity: 'info',
@@ -291,7 +291,7 @@
         action: 'Zero residual attack; service restored cleanly',
         latency: '5.4 s'
       });
-      if (consoleRenderer) consoleRenderer.addRipple(target.id, '#10b981');
+      if (consoleRenderer) consoleRenderer.addRipple(target.id, '#36B7A5');
       updateAllConsoleUI();
     }, 5400);
   }
@@ -334,8 +334,8 @@
       ]
     };
 
-    if (heroRenderer) heroRenderer.addRipple(target.id, '#f43f5e');
-    if (consoleRenderer) consoleRenderer.addRipple(target.id, '#f43f5e');
+    if (heroRenderer) heroRenderer.addRipple(target.id, '#BE123C');
+    if (consoleRenderer) consoleRenderer.addRipple(target.id, '#BE123C');
 
     addLog({
       severity: attack.severity,
@@ -476,7 +476,7 @@
     const badge = document.getElementById('chartAlertBadge');
     if (badge) {
       badge.textContent = state.currentAnomaly >= 0.65 ? 'ANOMALY SPIKE' : 'Baseline';
-      badge.style.color = state.currentAnomaly >= 0.65 ? '#fda4af' : '#94a3b8';
+      badge.style.color = state.currentAnomaly >= 0.65 ? '#BE123C' : '#64748B';
     }
   }
 
@@ -529,8 +529,8 @@
       return `
         <tr class="${isSelected ? 'twin-selected-row' : ''}">
           <td><strong>${meta.code}: ${meta.name}</strong></td>
-          <td class="mono" style="color:${row.residual <= 12 ? '#34d399' : row.residual >= 50 ? '#fda4af' : '#fcd34d'}">${row.residual}%</td>
-          <td class="mono" style="color:${row.availability >= 90 ? '#34d399' : '#fcd34d'}">${row.availability}%</td>
+          <td class="mono" style="color:${row.residual <= 12 ? '#1D8F7D' : row.residual >= 50 ? '#BE123C' : '#B45309'};font-weight:600">${row.residual}%</td>
+          <td class="mono" style="color:${row.availability >= 90 ? '#1D8F7D' : '#B45309'};font-weight:600">${row.availability}%</td>
           <td class="mono">${row.delay}</td>
           <td>${row.overhead}</td>
           <td>${isSelected ? '<span class="status-badge badge-healthy">Optimal Pick</span>' : '<span class="status-badge badge-info">Evaluated</span>'}</td>
@@ -544,7 +544,7 @@
     if (!tbody) return;
     const rows = state.devices.filter((d) => state.fleetFilter === 'all' || d.status === state.fleetFilter);
     tbody.innerHTML = rows.map((d) => {
-      const trustColor = d.trust >= 80 ? '#10b981' : d.trust >= 50 ? '#f59e0b' : '#f43f5e';
+      const trustColor = d.trust >= 80 ? '#36B7A5' : d.trust >= 50 ? '#B45309' : '#BE123C';
       const canToggle = d.type !== 'gateway' && d.type !== 'twin';
       const badgeCls = d.status === 'pending' ? 'badge-high' : d.status === 'throttled' ? 'badge-medium' : `badge-${d.status}`;
       return `
@@ -615,7 +615,7 @@
       addLog({ severity: 'info', node: `${d.name} (${d.ip})`, vector: 'Manual Restore', uncertainty: '—', action: 'Endpoint verified & re-admitted', latency: 'Manual' });
       showToast('Node Restored', `${d.name} returned to healthy state.`, 'success');
     }
-    if (consoleRenderer) consoleRenderer.addRipple(d.id, d.status === 'isolated' ? '#a855f7' : '#10b981');
+    if (consoleRenderer) consoleRenderer.addRipple(d.id, d.status === 'isolated' ? '#6D28D9' : '#36B7A5');
     updateAllConsoleUI();
   }
 
@@ -645,7 +645,7 @@
     document.getElementById('drawerBody').innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;">
         <span class="status-badge badge-${d.status === 'pending' ? 'high' : d.status === 'throttled' ? 'medium' : d.status}">${d.status}</span>
-        <span class="mono" style="font-size:0.78rem;color:#94a3b8">${d.ip} &middot; ${d.criticality}</span>
+        <span class="mono" style="font-size:0.78rem;color:#4A5970">${d.ip} &middot; ${d.criticality}</span>
       </div>
       <div class="drawer-kv-grid">
         <div class="spec-box"><span class="spec-key">Trust Score</span><span class="spec-val">${d.trust}%</span></div>
@@ -657,7 +657,7 @@
       </div>
       <div class="spec-box">
         <span class="spec-key">Safety Shield Policy</span>
-        <p style="margin:6px 0 0;font-size:0.82rem;color:#cbd5e1;">
+        <p style="margin:6px 0 0;font-size:0.82rem;color:#172033;">
           ${d.criticality === 'critical'
             ? 'Critical service endpoint: high-impact actions trigger the Human Approval Gate before enforcement.'
             : 'Standard IoT endpoint: eligible for autonomous risk-constrained RL mitigation after Digital Twin validation.'}
@@ -743,7 +743,7 @@
       <article class="threat-card card-glass">
         <div class="threat-card-top">
           <span class="status-badge badge-${t.severity}">${t.severity}</span>
-          <span class="mono" style="font-size:0.72rem;color:#94a3b8">${t.protocol}</span>
+          <span class="mono" style="font-size:0.72rem;color:#64748B">${t.protocol}</span>
         </div>
         <h3>${t.name}</h3>
         <p>${t.description}</p>
@@ -763,7 +763,7 @@
     if (count) count.textContent = `${state.activeRules.length} active policies`;
     tbody.innerHTML = state.activeRules.map((r) => `
       <tr>
-        <td class="mono" style="color:#22d3ee">${r.id}</td>
+        <td class="mono" style="color:#0B1929;font-weight:700">${r.id}</td>
         <td><strong>${r.vector}</strong></td>
         <td class="mono">${r.scope}</td>
         <td><span class="status-badge ${r.origin.includes('RL') || r.origin.includes('Human') ? 'badge-medium' : 'badge-healthy'}">${r.action}</span></td>
@@ -786,12 +786,12 @@
         const isOurs = i === DATA.table1Models.length - 1;
         return `
           <tr class="${isOurs ? 'twin-selected-row' : ''}">
-            <td><strong style="color:${isOurs ? '#34d399' : '#f1f5f9'}">${m.name}</strong></td>
+            <td><strong style="color:${isOurs ? '#0B1929' : '#172033'}">${m.name}</strong></td>
             <td class="mono">${m.acc.toFixed(2)}</td>
             <td class="mono">${m.precision.toFixed(2)}</td>
             <td class="mono">${m.recall.toFixed(2)}</td>
-            <td class="mono" style="font-weight:${isOurs ? 700 : 400}">${m.macroF1.toFixed(2)}</td>
-            <td class="mono" style="color:${isOurs ? '#34d399' : '#fda4af'}">${m.fpr.toFixed(2)}</td>
+            <td class="mono" style="font-weight:${isOurs ? 700 : 500};color:${isOurs ? '#0B1929' : '#172033'}">${m.macroF1.toFixed(2)}</td>
+            <td class="mono" style="color:${isOurs ? '#1D8F7D' : '#BE123C'};font-weight:${isOurs ? 700 : 500}">${m.fpr.toFixed(2)}</td>
           </tr>
         `;
       }).join('');
@@ -801,10 +801,10 @@
     if (t2) {
       t2.innerHTML = DATA.table2Metrics.map((r) => `
         <tr>
-          <td><strong style="color:#f1f5f9">${r.metric}</strong></td>
+          <td><strong style="color:#172033">${r.metric}</strong></td>
           <td class="mono">${r.conv}</td>
           <td class="mono">${r.temporal}</td>
-          <td class="mono" style="color:#34d399;font-weight:700">${r.shield}</td>
+          <td class="mono" style="color:#1D8F7D;font-weight:700">${r.shield}</td>
           <td><span class="status-badge badge-info">${r.better}</span></td>
         </tr>
       `).join('');
@@ -827,7 +827,7 @@
       <tr>
         <td class="mono">${l.ts}</td>
         <td><span class="status-badge badge-${l.severity}">${l.severity}</span></td>
-        <td><strong style="color:#e2e8f0">${l.node}</strong></td>
+        <td><strong style="color:#172033">${l.node}</strong></td>
         <td>${l.vector}</td>
         <td class="mono">${l.uncertainty}</td>
         <td>${l.action}</td>
@@ -872,7 +872,7 @@
       safetyToggle.addEventListener('change', () => {
         state.safetyShield = safetyToggle.checked;
         safetyState.textContent = state.safetyShield ? 'ON' : 'OFF';
-        safetyState.style.color = state.safetyShield ? '#34d399' : '#fcd34d';
+        safetyState.style.color = state.safetyShield ? '#1D8F7D' : '#B45309';
       });
     }
 
@@ -882,7 +882,7 @@
       autoToggle.addEventListener('change', () => {
         state.autoDefense = autoToggle.checked;
         autoState.textContent = state.autoDefense ? 'ON' : 'OFF';
-        autoState.style.color = state.autoDefense ? '#34d399' : '#fcd34d';
+        autoState.style.color = state.autoDefense ? '#1D8F7D' : '#B45309';
         updateGlobalStatus();
       });
     }
